@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>BEL 20 · Jeneverbeurs</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI", Arial, sans-serif; background: #000; color: #fff; --red: #ff5b5b; --green: #45d483; --muted: #aaa; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; padding: clamp(14px, 3vw, 36px); }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+    .eyebrow { color: var(--muted); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 3px 0 0; font-size: clamp(2.2rem, 6vw, 5rem); letter-spacing: -.05em; }
+    .actions { display: flex; gap: 9px; }
+    button, .back { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border: 1px solid #555; background: #0a0a0a; color: #fff; font: inherit; font-size: .83rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .index-reading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: clamp(18px, 4vh, 40px) 0 10px; }
+    .value { color: #fff; font-size: clamp(2.1rem, 8vw, 7rem); font-variant-numeric: tabular-nums; font-weight: 850; letter-spacing: -.06em; line-height: 1; }
+    .change { padding-bottom: .35em; color: #fff; font-size: clamp(1rem, 2.5vw, 1.8rem); font-variant-numeric: tabular-nums; font-weight: 850; text-align: right; }
+    .connection, .caption { color: var(--muted); font-size: .82rem; }
+    .chart { flex: 1; min-height: 180px; margin-top: 20px; border: 1px solid #3b3b3b; background: linear-gradient(180deg, #102117 0%, #050805 100%); transition: background .2s ease; }
+    svg { display: block; width: 100%; height: 100%; }
+    .grid { stroke: #3b3b3b; stroke-width: 1; }
+    #area { fill: url(#green-fill); }
+    #line { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    #dot { fill: #fff; stroke: var(--green); stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .chart.crashing { background: linear-gradient(180deg, #261010 0%, #080404 100%); }
+    .chart.crashing #area { fill: url(#red-fill); }
+    .chart.crashing #line, .chart.crashing #dot { stroke: var(--red); }
+    .year-track { position: relative; height: 45px; margin: 0 4%; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+    .year-start, .year-end { position: absolute; top: 4px; }
+    .year-start { left: 0; }
+    .year-end { right: 0; }
+    #year-marker { position: absolute; top: 20px; left: 0; transform: translateX(-50%); color: #f2d3cd; font-size: clamp(1rem, 2vw, 1.4rem); font-weight: 850; white-space: nowrap; }
+    .bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .crash { color: #fff; font-weight: 900; letter-spacing: .08em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .actions > * { flex: 1; min-width: 0; }
+      button, .back { padding: 8px; font-size: .76rem; }
+      .index-reading { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .value { font-size: clamp(1.7rem, 9vw, 3rem); overflow-wrap: anywhere; }
+      .change { padding: 0; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="eyebrow">Chiro · Jeneverbeurs · historische simulatie</div><h1>BEL 20</h1></div>
+    <div class="actions">
+      <a class="back" href="/">← Terug naar de beurs</a>
+      <button id="fullscreen-button" type="button">Volledig scherm</button>
+    </div>
+  </header>
+  <section class="index-reading" aria-label="Gesimuleerde BEL 20-stand">
+    <div><div id="index-value" class="value">BEL 20 · —</div><div id="connection" class="connection">Verbinden…</div></div>
+    <div id="index-change" class="change">—</div>
+  </section>
+  <div class="chart">
+    <svg viewBox="0 0 1000 500" preserveAspectRatio="none" role="img" aria-label="Historisch koersverloop BEL 20, stap voor stap onthuld">
+      <defs>
+        <linearGradient id="green-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#45d483" stop-opacity=".32"></stop><stop offset="1" stop-color="#45d483" stop-opacity="0"></stop></linearGradient>
+        <linearGradient id="red-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff5b5b" stop-opacity=".36"></stop><stop offset="1" stop-color="#ff5b5b" stop-opacity="0"></stop></linearGradient>
+      </defs>
+      <line class="grid" x1="40" y1="80" x2="960" y2="80"></line>
+      <line class="grid" x1="40" y1="260" x2="960" y2="260"></line>
+      <line class="grid" x1="40" y1="440" x2="960" y2="440"></line>
+      <polygon id="area"></polygon><polyline id="line"></polyline><circle id="dot" r="8"></circle>
+    </svg>
+  </div>
+  <div class="year-track" aria-live="polite">
+    <span class="year-start">1995</span><span class="year-end">2024</span><strong id="year-marker">Jaar —</strong>
+  </div>
+  <div class="bottom">
+    <span class="caption">Historische BEL 20-jaareindes · versneld afgespeeld · geen live beurskoers</span>
+    <strong id="crash" class="crash" hidden></strong>
+  </div>
+  <script type="module">
+    const format = new Intl.NumberFormat("nl-BE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    let serverClock = null;
+    let lastMarket = null;
+    function serverNowSeconds() {
+      return serverClock
+        ? (serverClock.serverTimeMs + performance.now() - serverClock.performanceTime) / 1000
+        : Date.now() / 1000;
+    }
+    function render(market) {
+      lastMarket = market;
+      const points = market.bel20_history;
+      const values = points.map(point => point.value);
+      const min = Math.min(...values);
+      const range = Math.max(...values) - min || 1;
+      const coordinates = points.map(point => ({
+        x: 40 + (point.year - 1995) / 29 * 920,
+        y: 440 - (point.value - min) / range * 360,
+      }));
+      const encoded = coordinates.map(point => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
+      document.getElementById("line").setAttribute("points", encoded);
+      const current = coordinates[coordinates.length - 1];
+      document.querySelector(".chart").classList.toggle("crashing", market.crash_active);
+      document.getElementById("area").setAttribute(
+        "points", `${encoded} ${current.x.toFixed(1)},440 40,440`,
+      );
+      document.getElementById("dot").setAttribute("cx", current.x.toFixed(1));
+      document.getElementById("dot").setAttribute("cy", current.y.toFixed(1));
+      document.getElementById("index-value").textContent = "BEL 20 · " + format.format(market.bel20_value);
+      const change = market.bel20_change_percent;
+      const changeNode = document.getElementById("index-change");
+      changeNode.textContent = (change > 0 ? "+" : "") + change.toFixed(2).replace(".", ",") + "% SINDS 1995";
+      changeNode.classList.toggle("positive", change > 0);
+      document.getElementById("year-marker").textContent = "Jaar " + Math.floor(market.simulation_year);
+      document.getElementById("year-marker").style.left =
+        (4 + market.simulation_progress * 92).toFixed(2) + "%";
+      updateCrash();
+    }
+    function updateCrash() {
+      if (!lastMarket) return;
+      const crash = document.getElementById("crash");
+      crash.hidden = !lastMarket.crash_active;
+      if (lastMarket.crash_active) {
+        const seconds = Math.max(0, Math.ceil(lastMarket.active_crash_until - serverNowSeconds()));
+        crash.textContent = "CRASH · " + String(Math.floor(seconds / 60)).padStart(2, "0") +
+          ":" + String(seconds % 60).padStart(2, "0");
+      }
+    }
+    async function refresh() {
+      try {
+        const response = await fetch("/api/index?action=state", {cache: "no-store"});
+        const state = await response.json();
+        if (!response.ok) throw new Error(state.error || "Serverfout.");
+        if (!Number.isFinite(state.server_time) || !state.market?.bel20_history) {
+          throw new Error("De BEL 20-gegevens ontbreken.");
+        }
+        serverClock = {serverTimeMs: state.server_time * 1000, performanceTime: performance.now()};
+        render(state.market);
+        document.getElementById("connection").textContent = "LIVE · bijgewerkt om de 2 seconden";
+      } catch {
+        document.getElementById("connection").textContent =
+          "GEEN VERBINDING · SIMULATIE NIET BESCHIKBAAR";
+      } finally {
+        window.setTimeout(refresh, 2000);
+      }
+    }
+    document.getElementById("fullscreen-button").addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        document.getElementById("connection").textContent = "VOLLEDIG SCHERM NIET BESCHIKBAAR";
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      document.getElementById("fullscreen-button").textContent =
+        document.fullscreenElement ? "Volledig scherm sluiten" : "Volledig scherm";
+    });
+    window.setInterval(updateCrash, 250);
+    refresh();
+  </script>
+</body>
+</html>

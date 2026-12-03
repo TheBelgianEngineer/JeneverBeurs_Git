@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Jeneverbeurs · Chiro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #000;
+      color: #fff;
+      --panel: #0a0a0a;
+      --panel-raised: #141414;
+      --line: #383838;
+      --muted: #aaa;
+      --red: #ff5b5b;
+      --red-dim: #7e2928;
+      --green: #45d483;
+      --amber: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 1540px; margin: 0 auto; padding: 18px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 18px; border: 1px solid var(--line); background: #050505; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #fff; color: #fff; font-size: 1.15rem; font-weight: 900; }
+    .eyebrow, .micro { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 2px 0 0; font-size: 1.42rem; letter-spacing: .1em; }
+    .market-monitor { align-self: start; }
+    .payment-mark { display: flex; flex: 0 0 auto; min-width: 290px; min-height: 88px; align-items: center; justify-content: center; gap: 16px; padding: 10px 20px; border: 1px solid var(--line); background: #050505; color: #fff; text-align: left; }
+    .payment-symbol { display: grid; width: 76px; height: 58px; flex: 0 0 auto; place-items: center; border: 2px solid #fff; border-radius: 6px; font-size: 2.5rem; font-weight: 900; line-height: 1; }
+    .payment-copy strong { display: block; font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: .03em; }
+    .payment-copy small { display: block; margin-top: 4px; color: #ddd; font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
+    .status { display: flex; align-items: center; gap: 9px; color: #fff; font-size: .78rem; font-weight: 800; letter-spacing: .08em; }
+    .status.offline { color: var(--muted); }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+    .ticker { display: flex; gap: 26px; overflow-x: auto; margin: 10px 0 14px; padding: 9px 13px; border: 1px solid var(--line); background: #050505; color: var(--muted); font-size: .72rem; white-space: nowrap; }
+    .ticker b { margin-left: 6px; color: #fff; font-variant-numeric: tabular-nums; }
+    .ticker .positive { color: var(--green); }
+    .navigation { display: flex; gap: 8px; margin: 0 0 14px; }
+    .nav-button { min-height: 42px; padding: 9px 15px; border: 1px solid var(--line); background: var(--panel); color: #ddd; font-size: .76rem; font-weight: 800; letter-spacing: .12em; }
+    .nav-button.active { border-color: #fff; background: #fff; color: #000; }
+    .notice { min-height: 1.4em; margin: 0 0 12px; color: #fff; font-size: .88rem; }
+    .notice.error { color: var(--red); }
+    [hidden] { display: none !important; }
+    .market-layout { display: block; }
+    .panel { min-width: 0; border: 1px solid var(--line); background: var(--panel); }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 15px 17px 11px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 3px 0 0; font-size: .94rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .tag { padding: 4px 7px; border: 1px solid #555; color: #ddd; font-size: .66rem; font-weight: 800; letter-spacing: .1em; }
+    .tag.live { border-color: #777; color: #fff; }
+    .link-tag { color: #fff; text-decoration: none; white-space: nowrap; }
+    .index-body { padding: 15px 17px 12px; }
+    .index-top { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+    .index-value, .index-change { color: #fff; font-variant-numeric: tabular-nums; font-weight: 850; }
+    .index-value { font-size: clamp(2.35rem, 5.3vw, 5rem); letter-spacing: -.055em; line-height: 1; }
+    .index-change { padding-bottom: 5px; font-size: clamp(1.05rem, 2.2vw, 1.6rem); text-align: right; }
+    .chart-frame { height: clamp(190px, 30vw, 330px); margin-top: 15px; border: 1px solid #3b3b3b; background: linear-gradient(180deg, #102117 0%, #050805 100%); transition: background .2s ease; }
+    .chart-frame svg { display: block; width: 100%; height: 100%; }
+    .chart-grid { stroke: #3b3b3b; stroke-width: 1; }
+    #bel20-area { fill: url(#green-fill); }
+    #bel20-line { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    #bel20-dot { fill: #fff; stroke: var(--green); stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .chart-frame.crashing { background: linear-gradient(180deg, #261010 0%, #080404 100%); }
+    .chart-frame.crashing #bel20-area { fill: url(#red-fill); }
+    .chart-frame.crashing #bel20-line, .chart-frame.crashing #bel20-dot { stroke: var(--red); }
+    .year-track { position: relative; height: 38px; margin: 0 4%; color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+    .year-start, .year-end { position: absolute; top: 3px; }
+    .year-start { left: 0; }
+    .year-end { right: 0; }
+    #year-marker { position: absolute; top: 17px; left: 0; transform: translateX(-50%); color: #f2d3cd; font-size: .8rem; font-weight: 850; white-space: nowrap; }
+    .chart-foot { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .7rem; }
+    .crash { margin-top: 12px; padding: 11px 13px; border: 1px solid #666; background: #111; color: #fff; font-size: .84rem; font-weight: 850; letter-spacing: .06em; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+    .metric { min-width: 0; padding: 11px; border: 1px solid #383838; background: #050505; }
+    .metric span { display: block; color: var(--muted); font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .metric b { display: block; overflow: hidden; margin-top: 6px; font-size: clamp(1rem, 2vw, 1.45rem); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+    .metric .negative, .metric .positive { color: #fff; }
+    .market-products { margin-top: 13px; }
+    .product-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 2px 9px; }
+    .product-heading-copy { display: grid; gap: 5px; }
+    .product-heading h2 { margin: 0; font-size: .84rem; letter-spacing: .12em; text-transform: uppercase; }
+    .product-heading .micro { text-align: right; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 10px; }
+    .product { min-width: 0; padding: 15px; border: 1px solid var(--line); background: var(--panel); }
+    .product-top, .product-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .7rem; }
+    .product-name { overflow: hidden; margin: 14px 0 2px; font-size: clamp(1.15rem, 2.6vw, 1.65rem); text-overflow: ellipsis; white-space: nowrap; }
+    .product-price { color: #fff; font-size: clamp(2rem, 4vw, 3rem); font-variant-numeric: tabular-nums; font-weight: 850; letter-spacing: -.04em; }
+    .product-price.flash { color: #fff; }
+    .product-chart { display: flex; align-items: center; gap: 12px; height: 54px; margin: 8px 0; }
+    .product-chart svg { flex: 1; height: 48px; }
+    .product-chart polyline { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linejoin: round; }
+    .product-chart polyline.positive { stroke: var(--green); }
+    .product-change { color: var(--muted); font-size: .76rem; font-weight: 850; white-space: nowrap; }
+    .product-change.positive { color: var(--green); }
+    .product-change.negative { color: var(--red); }
+    .product-meta { padding-top: 9px; border-top: 1px solid var(--line); }
+    .sales-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+    .sales-list { display: grid; gap: 8px; padding: 12px; }
+    .sale-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px; border: 1px solid #383838; background: #050505; }
+    .sale-row h3 { overflow: hidden; margin: 0; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+    .sale-price { margin-top: 4px; color: #fff; font-size: 1.35rem; font-weight: 850; }
+    .sale-meta { color: var(--muted); font-size: .72rem; }
+    .sale-controls { display: flex; gap: 7px; }
+    .action-button { min-width: 62px; min-height: 52px; border: 1px solid #777; background: #111; color: #fff; font-size: 1rem; font-weight: 900; }
+    .action-button.sell { min-width: 76px; border-color: #fff; background: #fff; color: #000; }
+    .action-button:disabled { opacity: .4; cursor: not-allowed; }
+    .order-panel { position: static; }
+    .order-list { display: grid; gap: 8px; padding: 12px; }
+    .order-empty { padding: 16px 4px; color: var(--muted); font-size: .78rem; text-align: center; }
+    .order-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .order-name { font-weight: 850; }
+    .order-meta { margin-top: 3px; color: var(--muted); font-size: .72rem; }
+    .order-qty { display: flex; align-items: center; gap: 7px; }
+    .order-qty button { width: 38px; height: 38px; border: 1px solid #777; background: #111; color: #fff; font-weight: 900; }
+    .order-qty b { min-width: 24px; text-align: center; font-size: 1.05rem; }
+    .order-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-top: 1px solid var(--line); }
+    .order-total span { color: var(--muted); font-size: .72rem; font-weight: 850; letter-spacing: .08em; }
+    .order-total strong { font-size: 1.45rem; }
+    .confirm-button { width: calc(100% - 24px); min-height: 52px; margin: 0 12px 12px; border: 1px solid #fff; background: #fff; color: #000; font-weight: 900; letter-spacing: .06em; }
+    .confirm-button:disabled { border-color: #555; background: #333; color: #777; }
+    .sale-row details { grid-column: 1 / -1; padding-top: 9px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+    summary { cursor: pointer; font-weight: 800; }
+    .settings-panel { margin-top: 12px; padding: 15px; }
+    .settings-panel h2 { margin: 0; font-size: .9rem; letter-spacing: .1em; text-transform: uppercase; }
+    .settings-panel details { margin-top: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 9px; margin-top: 11px; }
+    label { display: block; color: #ddd; font-size: .73rem; font-weight: 700; }
+    input, select { width: 100%; min-height: 39px; margin-top: 5px; padding: 8px; border: 1px solid #555; border-radius: 0; background: #050505; color: #fff; }
+    input:focus, select:focus { outline: 1px solid #fff; border-color: #fff; }
+    .form-button { min-height: 40px; margin-top: 11px; padding: 8px 13px; border: 1px solid #777; background: #111; color: #fff; font-size: .76rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+    .hint { margin: 9px 0 0; color: var(--muted); font-size: .73rem; line-height: 1.5; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+    .comparison { padding: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: .77rem; }
+    .comparison strong { display: block; margin-top: 5px; color: #fff; font-size: 1.08rem; }
+    .source-note { margin: 14px 2px 0; color: #888; font-size: .68rem; }
+    @media (max-width: 860px) {
+      .market-layout { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      body { padding: 9px; }
+      .masthead { align-items: flex-start; flex-direction: column; padding: 11px; }
+      .brand-mark { width: 38px; height: 38px; }
+      h1 { font-size: 1.05rem; }
+      .status { font-size: .64rem; }
+      .navigation { gap: 5px; }
+      .nav-button { flex: 1; padding: 8px 6px; font-size: .67rem; }
+      .product-heading { align-items: flex-start; flex-direction: column; }
+      .product-heading .micro { text-align: left; }
+      .panel-heading, .index-body { padding-right: 12px; padding-left: 12px; }
+      .index-top { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .index-value { font-size: clamp(2rem, 12vw, 3.2rem); }
+      .index-change { padding: 0; text-align: left; }
+      .chart-frame { height: 205px; }
+      .payment-mark { min-width: 0; min-height: 68px; gap: 10px; padding: 8px 10px; }
+      .payment-symbol { width: 54px; height: 42px; font-size: 1.8rem; }
+      .payment-copy strong { font-size: 1.15rem; }
+      .payment-copy small { font-size: .55rem; }
+      .product-heading { align-items: stretch; flex-direction: column; }
+      .summary { grid-template-columns: 1fr 1fr; }
+      .sale-row { padding: 10px; }
+      .action-button { min-width: 48px; min-height: 48px; }
+      .action-button.sell { min-width: 60px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .status-dot { animation: pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse { 50% { opacity: .45; box-shadow: 0 0 2px currentColor; } }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">JB</div>
+      <div><div class="eyebrow">Chiro · kerstmarkt</div><h1>JENEVERBEURS</h1></div>
+    </div>
+    <div id="connection" class="status"><span class="status-dot"></span><span>VERBINDEN…</span></div>
+  </header>
+  <nav class="navigation" aria-label="Beursmenu">
+    <button class="nav-button active" type="button" data-view="market">01 · MARKT</button>
+    <button class="nav-button" type="button" data-view="sales">02 · VERKOOP &amp; BEHEER</button>
+  </nav>
+  <main id="market-view">
+    <section class="market-layout">
+      <article class="panel">
+        <header class="panel-heading">
+          <div><div class="micro">Historisch · live simulatie</div><h2 class="panel-title">Belgian 20 · Index watch</h2></div>
+          <div style="display:flex;gap:7px;align-items:center">
+            <span class="tag live">● LIVE</span>
+            <a class="tag link-tag" href="/bel20.html" target="_blank" rel="noopener">GROOT SCHERM ↗</a>
+          </div>
+        </header>
+        <div class="index-body">
+          <div class="index-top">
+            <div id="index-value" class="index-value">BEL 20 · —</div>
+            <div id="index-change" class="index-change">— sinds 1995</div>
+          </div>
+          <div id="bel20-chart" class="chart-frame">
+            <svg viewBox="0 0 1000 500" preserveAspectRatio="none" role="img" aria-label="Koersverloop BEL 20, stap voor stap onthuld">
+              <defs>
+                <linearGradient id="green-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#45d483" stop-opacity=".32"></stop><stop offset="1" stop-color="#45d483" stop-opacity="0"></stop></linearGradient>
+                <linearGradient id="red-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff5b5b" stop-opacity=".36"></stop><stop offset="1" stop-color="#ff5b5b" stop-opacity="0"></stop></linearGradient>
+              </defs>
+              <line class="chart-grid" x1="40" y1="90" x2="960" y2="90"></line>
+              <line class="chart-grid" x1="40" y1="260" x2="960" y2="260"></line>
+              <line class="chart-grid" x1="40" y1="430" x2="960" y2="430"></line>
+              <polygon id="bel20-area"></polygon>
+              <polyline id="bel20-line"></polyline>
+              <circle id="bel20-dot" r="8"></circle>
+            </svg>
+          </div>
+          <div class="year-track" aria-live="polite">
+            <span class="year-start">1995</span><span class="year-end">2024</span><strong id="year-marker">Jaar —</strong>
+          </div>
+          <div class="chart-foot"><span>Historische BEL 20-jaareindes</span><span>Geen live beurskoers</span></div>
+          <div id="crash-banner" class="crash" role="status" hidden></div>
+        </div>
+      </article>
+    </section>
+    <section class="market-products">
+      <div class="product-heading"><h2>Jeneverkoersen</h2><span class="micro">Duurste bovenaan · % t.o.v. vorige ronde</span></div>
+      <div id="market-drinks" class="product-grid"></div>
+    </section>
+  </main>
+
+  <main id="sales-view" hidden>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <div class="ticker" aria-label="Beursstatus">
+      <span>MARKT <b id="ticker-market">BEL 20</b></span>
+      <span>RONDE <b id="ticker-round">—</b></span>
+      <span>VOLGENDE UPDATE <b id="ticker-countdown">10:00</b></span>
+      <span>BEURS EINDIGT <b id="ticker-event-end">—</b></span>
+      <span>NETWERK <b id="ticker-status">CONNECTING</b></span>
+    </div>
+    <section class="sales-layout">
+      <article class="panel">
+        <header class="panel-heading">
+          <div><div class="micro">Kassa · Chiro crew</div><h2 class="panel-title">Verkoop registreren</h2></div>
+          <span class="tag live">+1 PER SHOT</span>
+        </header>
+        <div id="drinks" class="sales-list"></div>
+        <p class="hint" style="padding: 0 13px 12px">Tik +1 per verkocht glas. Tik −1 om de laatste verkoop terug te draaien.</p>
+      </article>
+      <article class="panel order-panel">
+        <header class="panel-heading">
+          <div><div class="micro">Huidige bestelling</div><h2 class="panel-title">Overzicht</h2></div>
+        </header>
+        <div id="order-list" class="order-list"></div>
+        <div class="order-total"><span>TE BETALEN</span><strong id="order-total">€ 0,00</strong></div>
+        <button id="confirm-order" class="confirm-button" type="button" disabled>BEVESTIGEN &amp; DOORSTUREN</button>
+      </article>
+      <aside class="panel">
+        <header class="panel-heading">
+          <div><div class="micro">Shift report</div><h2 class="panel-title">Resultaat</h2></div>
+          <span id="round-label" class="tag">RONDE —</span>
+        </header>
+        <div id="summary" class="summary"></div>
+        <div id="comparison" class="comparison">Nettoresultaat = brutowinst min vaste kosten.</div>
+      </aside>
+    </section>
+    <section class="panel settings-panel">
+      <div class="micro">Manager console</div>
+      <h2>Instellingen &amp; jeneverbeheer</h2>
+      <details>
+        <summary>Vaste kosten en vergelijkingsprijs</summary>
+        <form id="cost-form">
+          <div class="form-grid">
+            <label>Vaste evenementkosten (€)<input id="fixed-cost" type="number" min="0" step="0.01" value="0" required></label>
+            <label>Standaardprijs per shot (€)<input id="standard-price" type="number" min="0" step="0.10" value="2.00" required></label>
+          </div>
+          <button class="form-button" type="submit">Instellingen bewaren</button>
+        </form>
+      </details>
+      <details>
+        <summary>Duur en eindtijd jeneverbeurs</summary>
+        <form id="event-form">
+          <div class="form-grid">
+            <label>Beurs eindigt op
+              <select id="event-mode">
+                <option value="end-time">Een einduur</option>
+                <option value="duration">Een tijdsduur vanaf nu</option>
+              </select>
+            </label>
+            <div id="event-duration-group" hidden>
+              <label>Duur vanaf nu (uren)
+                <input id="event-duration-hours" type="number" min="0.25" max="24" step="0.25" value="8" required>
+              </label>
+            </div>
+            <div id="event-end-time-group">
+              <label>Einduur (Belgische tijd)
+                <input id="event-end-time" type="time" value="02:00" required>
+              </label>
+            </div>
+          </div>
+          <p class="hint">De looptijd start zodra je opslaat. Een einduur dat vandaag al voorbij is, geldt voor morgen. Na de eindtijd worden geen nieuwe verkopen meer geregistreerd.</p>
+          <button class="form-button" type="submit">Looptijd instellen</button>
+        </form>
+      </details>
+      <details>
+        <summary>Nieuwe jenever toevoegen</summary>
+        <form id="drink-form">
+          <div class="form-grid">
+            <label>Naam<input name="name" required maxlength="60" placeholder="Bijv. Citroenjenever"></label>
+            <label>Inkoopprijs per glas (€)<input name="cost" required type="number" min="0" step="0.01"></label>
+            <label>Startprijs (€)<input name="start_price" required type="number" min="0" step="0.10"></label>
+            <label>Bodemprijs (€)<input name="min_price" required type="number" min="0" step="0.10"></label>
+            <label>Maximumprijs (€)<input name="max_price" required type="number" min="0" step="0.10"></label>
+            <label>Verkoopdoel per 10 min<input name="target_units" required type="number" min="1" step="1"></label>
+          </div>
+          <p class="hint">Prijzen bewegen per ronde met € 0,10. De bodemprijs moet boven de inkoopprijs liggen.</p>
+          <button class="form-button" type="submit">+ Jenever toevoegen</button>
+        </form>
+      </details>
+      <details>
+        <summary>Verkoopgegevens resetten</summary>
+        <form id="reset-event-form">
+          <p class="hint">Wist verkopen, rondes en prijsbewegingen en zet jenevers terug op hun startprijs. Het assortiment en de kosteninstellingen blijven behouden.</p>
+          <button class="form-button" type="submit">Reset verkoopgegevens</button>
+        </form>
+      </details>
+      <details>
+        <summary>Jenever verwijderen</summary>
+        <form id="delete-drink-form">
+          <div class="form-grid">
+            <label>Jenever<select id="delete-drink-id" required></select></label>
+          </div>
+          <p class="hint">Verwijderen wist ook de verkoopgeschiedenis en resultaten van deze jenever.</p>
+          <button id="delete-drink-button" class="form-button" type="submit">Jenever definitief verwijderen</button>
+        </form>
+      </details>
+    </section>
+  </main>
+  <p class="source-note">BEL 20 historische jaareindes · lokaal vastgelegde gegevens · crashmomenten worden niet vooraf getoond.</p>
+
+  <script type="module">
+    const notice = document.getElementById("notice");
+    const moneyFormat = new Intl.NumberFormat("nl-BE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const timeFormat = new Intl.DateTimeFormat("nl-BE", {
+      timeZone: "Europe/Brussels",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    let latestState = null;
+    let renderedIds = "";
+    let serverClock = null;
+    let connectionState = false;
+    let refreshTimer = null;
+    let refreshDelay = 2000;
+    let refreshInProgress = false;
+    const order = new Map();
+    let orderConfirming = false;
+
+    function money(cents) {
+      return "€ " + moneyFormat.format(cents / 100);
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[character]);
+    }
+    function serverNowSeconds() {
+      if (!serverClock) return Date.now() / 1000;
+      return (serverClock.serverTimeMs + performance.now() - serverClock.performanceTime) / 1000;
+    }
+    function showNotice(text, isError = false) {
+      notice.textContent = text;
+      notice.className = "notice" + (isError ? " error" : "");
+    }
+    function updateEventModeFields() {
+      const durationMode = document.getElementById("event-mode").value === "duration";
+      document.getElementById("event-duration-group").hidden = !durationMode;
+      document.getElementById("event-end-time-group").hidden = durationMode;
+    }
+    function setConnection(connected, message) {
+      connectionState = connected;
+      const element = document.getElementById("connection");
+      element.classList.toggle("offline", !connected);
+      element.querySelector("span:last-child").textContent =
+        connected ? "VERBONDEN · LIVE" : "GEEN VERBINDING";
+      document.getElementById("ticker-status").textContent = connected ? "ONLINE" : "OFFLINE";
+      document.querySelectorAll(".action-button").forEach(button => {
+        const drink = latestState?.drinks.find(item => item.id === Number(button.dataset.id));
+        const coolingDown = Number(button.dataset.cooldownUntil || 0) > Date.now();
+        button.disabled = !connected || latestState?.event_closed || coolingDown ||
+          button.classList.contains("undo") && (!drink || drink.sale_log.length === 0);
+      });
+      if (!connected && message) showNotice("Synchronisatie mislukt: " + message, true);
+    }
+    async function request(action, payload = {}, method = "POST") {
+      const options = {method, headers: {}};
+      let url = "/api/index?action=state";
+      if (method === "POST") {
+        url = "/api/index";
+        if (latestState?.pin_required) {
+          let pin = sessionStorage.getItem("jeneverbeurs-pin") || "";
+          if (!pin) {
+            pin = window.prompt("Voer de verkoopcode van de Chiro in:") || "";
+            if (!pin) throw new Error("Geen verkoopcode ingevoerd.");
+            sessionStorage.setItem("jeneverbeurs-pin", pin);
+          }
+          options.headers["X-Beurs-Pin"] = pin;
+        }
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify({action, ...payload});
+      }
+      const response = await fetch(url, {...options, cache: "no-store"});
+      const result = await response.json();
+      if (response.status === 401) sessionStorage.removeItem("jeneverbeurs-pin");
+      if (!response.ok) throw new Error(result.error || "Er ging iets mis.");
+      return result;
+    }
+    function drawIndex(market) {
+      const points = market.bel20_history;
+      const values = points.map(point => point.value);
+      const minimum = Math.min(...values);
+      const range = Math.max(...values) - minimum || 1;
+      const coordinates = points.map(point => ({
+        x: 40 + (point.year - 1995) / (2024 - 1995) * 920,
+        y: 430 - (point.value - minimum) / range * 350,
+      }));
+      const encodedPoints = coordinates.map(point => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
+      document.getElementById("bel20-line").setAttribute("points", encodedPoints);
+      document.getElementById("bel20-area").setAttribute(
+        "points", `${encodedPoints} ${coordinates.at(-1).x.toFixed(1)},430 40,430`,
+      );
+      const current = coordinates[coordinates.length - 1];
+      document.getElementById("bel20-dot").setAttribute("cx", current.x.toFixed(1));
+      document.getElementById("bel20-dot").setAttribute("cy", current.y.toFixed(1));
+      document.getElementById("index-value").textContent =
+        "BEL 20 · " + moneyFormat.format(market.bel20_value);
+      const change = market.bel20_change_percent;
+      const changeElement = document.getElementById("index-change");
+      changeElement.textContent =
+        (change > 0 ? "+" : "") + change.toFixed(2).replace(".", ",") + "% SINDS 1995";
+      changeElement.classList.toggle("positive", change > 0);
+      document.getElementById("bel20-chart").classList.toggle("crashing", market.crash_active);
+      document.getElementById("year-marker").textContent =
+        "Jaar " + Math.floor(market.simulation_year);
+      document.getElementById("year-marker").style.left =
+        (4 + market.simulation_progress * 92).toFixed(2) + "%";
+      const crash = document.getElementById("crash-banner");
+      crash.hidden = !market.crash_active;
+      if (market.crash_active) {
+        const seconds = Math.max(0, Math.ceil(market.active_crash_until - serverNowSeconds()));
+        crash.textContent = "FLASH CRASH · SHOTS € 2,00 · " +
+          String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
+          String(seconds % 60).padStart(2, "0");
+      }
+    }
+    function drawProductChart(drink) {
+      const history = drink.rounds.slice(-9).map(round => round.price_cents)
+        .concat(drink.current_price_cents);
+      const low = Math.min(...history);
+      const range = Math.max(...history) - low || 1;
+      const points = history.map((price, index) => {
+        const x = history.length === 1 ? 0 : index * 160 / (history.length - 1);
+        const y = 40 - (price - low) / range * 34;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      if (points.length === 1) points.push("160," + points[0].split(",")[1]);
+      return points.join(" ");
+    }
+    function makeCards(drinks) {
+      const ids = drinks.map(drink => drink.id).join(",");
+      if (ids === renderedIds) return;
+      renderedIds = ids;
+      document.getElementById("market-drinks").innerHTML = drinks.map(drink =>
+        '<article class="product" data-market-card="' + drink.id + '">' +
+          '<div class="product-top"><span>JNV / ' + String(drink.id).padStart(2, "0") + '</span><span class="tag live">LIVE</span></div>' +
+          '<h3 class="product-name">' + escapeHtml(drink.name) + '</h3>' +
+          '<div class="product-price" data-price></div><div class="micro" data-price-note></div>' +
+          '<div class="product-chart"><svg viewBox="0 0 160 46" role="img" aria-label="Prijsverloop"><polyline data-chart></polyline></svg><span class="product-change" data-change></span></div>' +
+          '<div class="product-meta"><span data-limits></span></div>' +
+        '</article>',
+      ).join("");
+      document.getElementById("drinks").innerHTML = drinks.map(drink =>
+        '<article class="sale-row" data-sales-card="' + drink.id + '">' +
+          '<div><h3>' + escapeHtml(drink.name) + '</h3><div class="sale-price" data-price></div>' +
+            '<div class="sale-meta"><span data-sold></span> / <span data-target></span> doel deze ronde · totaal <span data-total></span></div></div>' +
+          '<div class="sale-controls">' +
+            '<button class="action-button undo" type="button" data-id="' + drink.id + '" aria-label="Laatste verkoop van ' + escapeHtml(drink.name) + ' ongedaan maken">−1</button>' +
+            '<button class="action-button sell" type="button" data-id="' + drink.id + '" aria-label="Een glas ' + escapeHtml(drink.name) + ' verkopen">+1</button>' +
+          '</div>' +
+          '<details><summary>Jeneverinstellingen</summary><form class="config-form" data-id="' + drink.id + '">' +
+            '<div class="form-grid">' +
+              '<label>Inkoopprijs (€)<input name="cost" type="number" min="0" step="0.01" required></label>' +
+              '<label>Huidige prijs (€)<input name="price" type="number" min="0" step="0.10" required></label>' +
+              '<label>Bodemprijs (€)<input name="min_price" type="number" min="0" step="0.10" required></label>' +
+              '<label>Maximumprijs (€)<input name="max_price" type="number" min="0" step="0.10" required></label>' +
+              '<label>Verkoopdoel per 10 min<input name="target_units" type="number" min="1" step="1" required></label>' +
+            '</div><button class="form-button" type="submit">Instellingen bewaren</button></form></details>' +
+        '</article>',
+      ).join("");
+      document.querySelectorAll(".action-button.sell").forEach(button =>
+        button.addEventListener("click", () => addToOrder(button)),
+      );
+      document.querySelectorAll(".action-button.undo").forEach(button =>
+        button.addEventListener("click", () => submitSale(button, "undo", "−1")),
+      );
+      document.querySelectorAll(".config-form").forEach(form =>
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          const data = Object.fromEntries(new FormData(form).entries());
+          data.id = Number(form.dataset.id);
+          try {
+            const result = await request("configure-drink", data);
+            showNotice(result.message);
+            await refresh();
+          } catch (error) {
+            showNotice(error.message, true);
+          }
+        }),
+      );
+    }
+    function addToOrder(button) {
+      if (button.disabled || latestState?.event_closed) return;
+      const drink = latestState?.drinks.find(item => item.id === Number(button.dataset.id));
+      if (!drink) return;
+      const quantity = (order.get(drink.id)?.quantity || 0) + 1;
+      order.set(drink.id, {drink, quantity});
+      renderOrder();
+      button.dataset.cooldownUntil = String(Date.now() + 300);
+      button.disabled = true;
+      window.setTimeout(() => {
+        delete button.dataset.cooldownUntil;
+        updateSaleButtons();
+      }, 300);
+    }
+    function renderOrder() {
+      const list = document.getElementById("order-list");
+      if (order.size === 0) {
+        list.innerHTML = '<div class="order-empty">Nog niets geselecteerd</div>';
+        document.getElementById("order-total").textContent = money(0);
+        document.getElementById("confirm-order").disabled = true;
+        return;
+      }
+      let total = 0;
+      list.innerHTML = [...order.values()].map(({drink, quantity}) => {
+        const subtotal = drink.sale_price_cents * quantity;
+        total += subtotal;
+        return '<div class="order-item"><div><div class="order-name">' + escapeHtml(drink.name) + '</div>' +
+          '<div class="order-meta">' + quantity + ' × ' + money(drink.sale_price_cents) + ' · ' + money(subtotal) + '</div></div>' +
+          '<div class="order-qty"><button type="button" data-order-minus="' + drink.id + '" aria-label="Eén minder">−</button>' +
+          '<b>' + quantity + '</b><button type="button" data-order-plus="' + drink.id + '" aria-label="Eén meer">+</button></div></div>';
+      }).join("");
+      document.getElementById("order-total").textContent = money(total);
+      document.getElementById("confirm-order").disabled = orderConfirming || !connectionState;
+      list.querySelectorAll("[data-order-minus]").forEach(button =>
+        button.addEventListener("click", () => changeOrderQuantity(Number(button.dataset.orderMinus), -1)),
+      );
+      list.querySelectorAll("[data-order-plus]").forEach(button =>
+        button.addEventListener("click", () => changeOrderQuantity(Number(button.dataset.orderPlus), 1)),
+      );
+    }
+    function changeOrderQuantity(id, delta) {
+      const item = order.get(id);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) order.delete(id);
+      else order.set(id, item);
+      renderOrder();
+    }
+    async function confirmOrder() {
+      if (orderConfirming || order.size === 0) return;
+      orderConfirming = true;
+      document.getElementById("confirm-order").disabled = true;
+      document.getElementById("confirm-order").textContent = "BEZIG...";
+      const submitted = [];
+      try {
+        for (const item of [...order.values()]) {
+          const result = await request("sale", {id: item.drink.id, quantity: item.quantity});
+          submitted.push(result.message);
+          order.delete(item.drink.id);
+          renderOrder();
+        }
+        showNotice(submitted.join(" "));
+        await refresh();
+      } catch (error) {
+        showNotice(error.message, true);
+        await refresh();
+      } finally {
+        orderConfirming = false;
+        document.getElementById("confirm-order").textContent = "BEVESTIGEN & DOORSTUREN";
+        renderOrder();
+      }
+    }
+    async function submitSale(button, action, label) {
+      if (button.disabled) return;
+      const started = Date.now();
+      const cooldown = action === "sale" ? 300 : 1000;
+      button.dataset.cooldownUntil = String(started + cooldown);
+      button.disabled = true;
+      button.textContent = "…";
+      try {
+        const result = await request(action, {id: Number(button.dataset.id)});
+        showNotice(result.message);
+      } catch (error) {
+        showNotice(error.message, true);
+      } finally {
+        window.setTimeout(() => {
+          button.textContent = label;
+          delete button.dataset.cooldownUntil;
+          updateSaleButtons();
+        }, Math.max(0, cooldown - (Date.now() - started)));
+        await refresh();
+      }
+    }
+    function updateSaleButtons() {
+      document.querySelectorAll(".action-button").forEach(button => {
+        const drink = latestState?.drinks.find(item => item.id === Number(button.dataset.id));
+        const coolingDown = Number(button.dataset.cooldownUntil || 0) > Date.now();
+        button.disabled = !connectionState || latestState?.event_closed || coolingDown ||
+          button.classList.contains("undo") && (!drink || !drink.sale_log.length);
+      });
+    }
+    function render(state) {
+      latestState = state;
+      for (const [id, item] of order) {
+        const drink = state.drinks.find(candidate => candidate.id === id);
+        if (drink) item.drink = drink;
+        else order.delete(id);
+      }
+      renderOrder();
+      makeCards(state.drinks);
+      const deleteDrinkSelect = document.getElementById("delete-drink-id");
+      const selectedDrinkId = deleteDrinkSelect.value;
+      deleteDrinkSelect.innerHTML = state.drinks.map(drink =>
+        '<option value="' + drink.id + '">' + escapeHtml(drink.name) + '</option>',
+      ).join("") || '<option value="">Geen jenevers beschikbaar</option>';
+      if (state.drinks.some(drink => String(drink.id) === selectedDrinkId)) {
+        deleteDrinkSelect.value = selectedDrinkId;
+      }
+      document.getElementById("delete-drink-button").disabled = state.drinks.length === 0;
+      drawIndex(state.market);
+      const rounds = state.drinks.map(drink => ({
+        drink,
+        change: drink.current_price_cents - (
+          drink.rounds.length ? drink.rounds[0].price_cents : drink.current_price_cents
+        ),
+      }));
+      const totals = state.drinks.reduce((sum, drink) => ({
+        revenue: sum.revenue + drink.revenue_cents,
+        gross: sum.gross + drink.gross_profit_cents,
+        sold: sum.sold + drink.round_units_sold,
+      }), {revenue: 0, gross: 0, sold: 0});
+      const totalSold = state.drinks.reduce((sum, drink) => sum + drink.units_sold_total, 0);
+      const totalCosts = state.drinks.reduce((sum, drink) => sum + drink.cost_of_sales_cents, 0);
+      const net = totals.gross - state.fixed_cost_cents;
+      const fixedNet = totalSold * state.standard_price_cents - totalCosts - state.fixed_cost_cents;
+      const difference = net - fixedNet;
+      const leader = [...rounds].sort((a, b) => b.change - a.change)[0];
+      const leaderName = !leader || rounds.every(item => item.change === 0)
+        ? "Geen koersbeweging" : escapeHtml(leader.drink.name);
+      document.getElementById("summary").innerHTML =
+        '<div class="metric"><span>Omzet totaal</span><b>' + money(state.drinks.reduce((sum, drink) => sum + drink.revenue_cents, 0)) + '</b></div>' +
+        '<div class="metric"><span>Verkocht deze ronde</span><b>' + totals.sold + ' shots</b></div>' +
+        '<div class="metric"><span>Nettoresultaat</span><b class="' + (net < 0 ? "negative" : "positive") + '">' + money(net) + '</b></div>' +
+        '<div class="metric"><span>Koersleider</span><b>' + leaderName + '</b></div>';
+      document.getElementById("comparison").innerHTML =
+        'VASTE SHOTPRIJS ' + money(state.standard_price_cents) +
+        '<strong>Netto ' + money(fixedNet) + ' · verschil ' +
+        (difference > 0 ? "+" : "") + money(difference) + '</strong>';
+      document.getElementById("ticker-round").textContent = state.round_number;
+      document.getElementById("round-label").textContent = "RONDE " + state.round_number;
+      const eventEndAt = state.event_end_at ?? state.simulation_end_at;
+      document.getElementById("ticker-event-end").textContent = state.event_closed
+        ? "AFGELOPEN" : timeFormat.format(new Date(eventEndAt * 1000));
+      for (const drink of state.drinks) {
+        const marketCard = document.querySelector('[data-market-card="' + drink.id + '"]');
+        const salesCard = document.querySelector('[data-sales-card="' + drink.id + '"]');
+        if (!marketCard || !salesCard) continue;
+        const salePrice = drink.sale_price_cents;
+        marketCard.querySelector("[data-price]").textContent = money(salePrice);
+        marketCard.querySelector("[data-price]").classList.toggle("flash", drink.discount_active);
+        marketCard.querySelector("[data-price-note]").textContent =
+          drink.discount_active ? "FLASH PRICE · NORMAAL " + money(drink.current_price_cents) : "PER SHOT";
+        marketCard.querySelector("[data-limits]").textContent =
+          money(drink.min_price_cents) + " — " + money(drink.max_price_cents);
+        marketCard.querySelector("[data-chart]").setAttribute("points", drawProductChart(drink));
+        const previous = drink.rounds.length
+          ? drink.rounds[drink.rounds.length - 1].price_cents : drink.current_price_cents;
+        const change = drink.current_price_cents - previous;
+        const percentageChange = previous > 0 ? change / previous * 100 : 0;
+        const changeElement = marketCard.querySelector("[data-change]");
+        changeElement.textContent = change > 0
+          ? "▲ +" + moneyFormat.format(percentageChange) + "%"
+          : change < 0 ? "▼ " + moneyFormat.format(percentageChange) + "%" : "— 0,00%";
+        changeElement.classList.toggle("positive", change > 0);
+        changeElement.classList.toggle("negative", change < 0);
+        marketCard.querySelector("[data-chart]").classList.toggle("positive", change > 0);
+        salesCard.querySelector("[data-price]").textContent = money(salePrice);
+        salesCard.querySelector("[data-sold]").textContent = drink.round_units_sold;
+        salesCard.querySelector("[data-target]").textContent = drink.target_units;
+        salesCard.querySelector("[data-total]").textContent = drink.units_sold_total;
+        const config = salesCard.querySelector(".config-form");
+        if (!config.contains(document.activeElement)) {
+          config.elements.cost.value = (drink.cost_cents / 100).toFixed(2);
+          config.elements.price.value = (drink.current_price_cents / 100).toFixed(2);
+          config.elements.min_price.value = (drink.min_price_cents / 100).toFixed(2);
+          config.elements.max_price.value = (drink.max_price_cents / 100).toFixed(2);
+          config.elements.target_units.value = drink.target_units;
+        }
+      }
+      const marketGrid = document.getElementById("market-drinks");
+      [...state.drinks]
+        .sort((a, b) => b.current_price_cents - a.current_price_cents || a.id - b.id)
+        .forEach(drink => {
+          const card = marketGrid.querySelector('[data-market-card="' + drink.id + '"]');
+          if (card) marketGrid.append(card);
+        });
+      const fixedCost = document.getElementById("fixed-cost");
+      if (document.activeElement !== fixedCost) {
+        fixedCost.value = (state.fixed_cost_cents / 100).toFixed(2);
+      }
+      const standardPrice = document.getElementById("standard-price");
+      if (document.activeElement !== standardPrice) {
+        standardPrice.value = (state.standard_price_cents / 100).toFixed(2);
+      }
+      const eventForm = document.getElementById("event-form");
+      if (!eventForm.contains(document.activeElement)) {
+        document.getElementById("event-mode").value = state.event_end_mode || "end-time";
+        document.getElementById("event-duration-hours").value =
+          ((state.event_duration_minutes ?? 480) / 60).toString();
+        document.getElementById("event-end-time").value = state.event_end_time || "02:00";
+        updateEventModeFields();
+      }
+      updateSaleButtons();
+      if (state.event_closed) {
+        showNotice("De jeneverbeurs is afgelopen. Nieuwe verkopen zijn gesloten.", true);
+      }
+    }
+    async function refresh() {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      try {
+        if (navigator.onLine === false) throw new Error("Browser is offline.");
+        const state = await request("state", {}, "GET");
+        if (!Number.isFinite(state.server_time) || !state.market ||
+            !Array.isArray(state.market.bel20_history)) {
+          throw new Error("De servergegevens zijn onvolledig.");
+        }
+        serverClock = {
+          serverTimeMs: state.server_time * 1000,
+          performanceTime: performance.now(),
+        };
+        render(state);
+        setConnection(true);
+        refreshDelay = 2000;
+      } catch (error) {
+        setConnection(false, error.message);
+        refreshDelay = Math.min(refreshDelay * 2, 30000);
+      } finally {
+        refreshInProgress = false;
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(refresh, refreshDelay);
+      }
+    }
+    function updateCountdown() {
+      if (!latestState) return;
+      const seconds = Math.max(0, Math.ceil(latestState.next_round_at - serverNowSeconds()));
+      const value = latestState.event_closed ? "AFGELOPEN" :
+        String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
+        String(seconds % 60).padStart(2, "0");
+      document.getElementById("ticker-countdown").textContent = value;
+      if (latestState.market.crash_active) {
+        const crashSeconds = Math.max(
+          0, Math.ceil(latestState.market.active_crash_until - serverNowSeconds()),
+        );
+        document.getElementById("crash-banner").textContent =
+          "FLASH CRASH · SHOTS € 2,00 · " +
+          String(Math.floor(crashSeconds / 60)).padStart(2, "0") + ":" +
+          String(crashSeconds % 60).padStart(2, "0");
+      }
+    }
+    document.querySelectorAll(".nav-button").forEach(button => button.addEventListener("click", () => {
+      const market = button.dataset.view === "market";
+      document.getElementById("market-view").hidden = !market;
+      document.getElementById("sales-view").hidden = market;
+      document.querySelectorAll(".nav-button").forEach(item =>
+        item.classList.toggle("active", item === button),
+      );
+    }));
+    document.getElementById("drink-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = Object.fromEntries(new FormData(form).entries());
+      try {
+        const result = await request("add-drink", data);
+        form.reset();
+        showNotice(result.message);
+        await refresh();
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    });
+    document.getElementById("confirm-order").addEventListener("click", confirmOrder);
+    document.getElementById("cost-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        const result = await request("settings", {
+          fixed_cost: document.getElementById("fixed-cost").value,
+          standard_price: document.getElementById("standard-price").value,
+        });
+        showNotice(result.message);
+        await refresh();
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    });
+    document.getElementById("event-mode").addEventListener("change", updateEventModeFields);
+    updateEventModeFields();
+    document.getElementById("event-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        const result = await request("event-settings", {
+          mode: document.getElementById("event-mode").value,
+          duration_hours: document.getElementById("event-duration-hours").value,
+          end_time: document.getElementById("event-end-time").value,
+        });
+        showNotice(result.message);
+        await refresh();
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    });
+    document.getElementById("reset-event-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!window.confirm(
+        "Verkopen, rondes en prijsbewegingen wissen en prijzen terugzetten op de startprijs? " +
+        "Het assortiment en de kosteninstellingen blijven behouden.",
+      )) return;
+      try {
+        const result = await request("reset-event");
+        showNotice(result.message);
+        await refresh();
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    });
+    document.getElementById("delete-drink-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const id = Number(document.getElementById("delete-drink-id").value);
+      const drink = latestState?.drinks.find(item => item.id === id);
+      if (!drink) {
+        showNotice("Selecteer eerst een jenever om te verwijderen.", true);
+        return;
+      }
+      if (!window.confirm(
+        drink.name + " en alle bijbehorende verkoopgeschiedenis definitief verwijderen?",
+      )) return;
+      try {
+        const result = await request("delete-drink", {id});
+        showNotice(result.message);
+        await refresh();
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    });
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", () => setConnection(false, "Browser is offline."));
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refresh();
+    });
+    refresh();
+    window.setInterval(updateCountdown, 250);
+  </script>
+</body>
+</html>
